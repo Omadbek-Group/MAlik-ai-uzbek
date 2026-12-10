@@ -9,7 +9,10 @@ import 'knowledge_store.dart';
 
 /// Ustoz tanlagan mavzular bo'yicha Wi‑Fi'da yangi ma'lumot olib, telefonga saqlaydi.
 class TopicSync {
-  TopicSync(this._router, this._store, this._net, this._settings);
+  TopicSync(this._router, this._store, this._net, this._settings, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
 
   final BrainRouter _router;
   final KnowledgeStore _store;
@@ -32,6 +35,7 @@ class TopicSync {
         await _store.add(source: 'topic', title: topic, body: text);
         saved++;
       }
+      if (saved > 0) await _settings.setTopicsSyncedAt(_clock());
       return saved;
     } finally {
       _running = false;
@@ -62,11 +66,18 @@ class TopicSync {
     return out.toString().trim();
   }
 
-  /// Ilova ochiq turganda darhol va har 12 soatda.
+  /// Oxirgi muvaffaqiyatli yangilanishdan 12 soat o'tgan bo'lsagina ishlaydi.
+  Future<int> runIfDue() async {
+    final last = await _settings.topicsSyncedAt();
+    if (last != null && _clock().difference(last) < interval) return 0;
+    return runOnce();
+  }
+
+  /// Ilova ochilganda va ochiq turganda soatiga bir tekshiradi (har biri `runIfDue`).
   void start() {
     _timer?.cancel();
-    unawaited(runOnce());
-    _timer = Timer.periodic(interval, (_) => runOnce());
+    unawaited(runIfDue());
+    _timer = Timer.periodic(const Duration(hours: 1), (_) => runIfDue());
   }
 
   void stop() => _timer?.cancel();

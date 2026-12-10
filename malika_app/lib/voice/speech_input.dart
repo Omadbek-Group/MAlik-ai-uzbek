@@ -38,6 +38,7 @@ class SherpaSpeechInput implements SpeechInput {
   sherpa.OnlineRecognizer? _recognizer;
   StreamSubscription<Uint8List>? _mic;
   StreamController<Transcript>? _out;
+  sherpa.OnlineStream? _stream;
 
   static const _rate = 16000;
 
@@ -70,7 +71,7 @@ class SherpaSpeechInput implements SpeechInput {
         return;
       }
       final rec = await _load(dir);
-      final stream = rec.createStream();
+      final stream = _stream = rec.createStream();
       final audio = await _recorder.startStream(const RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: _rate,
@@ -92,17 +93,23 @@ class SherpaSpeechInput implements SpeechInput {
           out.add(Transcript(text, isFinal: false));
         }
       }, onDone: () {
-        stream.free();
+        _freeStream();
         out.close();
       });
     }();
     return out.stream;
   }
 
+  void _freeStream() {
+    _stream?.free();
+    _stream = null;
+  }
+
   @override
   Future<void> stop() async {
     await _mic?.cancel();
     _mic = null;
+    _freeStream();
     await _recorder.stop();
     await _out?.close();
   }

@@ -14,6 +14,7 @@ void main() {
   late KnowledgeStore store;
   late SettingsStore settings;
   late TopicSync sync;
+  var now = DateTime(2026, 12, 10, 9);
 
   setUp(() async {
     gemini = FakeProvider('gemini', chunks: ['Toshkentda ', 'quyoshli kun']);
@@ -28,7 +29,7 @@ void main() {
       net: net,
       knowledge: store,
     );
-    sync = TopicSync(router, store, net, settings);
+    sync = TopicSync(router, store, net, settings, clock: () => now);
   });
 
   test("Wi-Fi yo'q bo'lsa hech narsa yuklanmaydi", () async {
@@ -49,5 +50,14 @@ void main() {
     gemini.ready = false;
     expect(await sync.runOnce(), 0);
     expect(await store.search('quyoshli'), isEmpty);
+  });
+
+  test("ilova qayta ochilganda 12 soat o'tmaguncha qayta yuklanmaydi", () async {
+    expect(await sync.runIfDue(), 2);
+    now = now.add(const Duration(hours: 1));
+    expect(await sync.runIfDue(), 0);
+    expect(gemini.calls, 2);
+    now = now.add(const Duration(hours: 12));
+    expect(await sync.runIfDue(), 2);
   });
 }

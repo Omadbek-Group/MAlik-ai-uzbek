@@ -38,6 +38,7 @@ class SettingsStore {
   static const _hfToken = 'hf_token';
   static const _pcUrl = 'pc_url';
   static const _topics = 'topics';
+  static const _topicsSyncedAt = 'topics_synced_at';
 
   Future<String?> geminiKey() => _nonEmpty(_geminiKey);
   Future<String?> claudeKey() => _nonEmpty(_claudeKey);
@@ -60,6 +61,11 @@ class SettingsStore {
 
   Future<void> setTopics(List<String> topics) => _secrets.write(
       _topics, jsonEncode([for (final t in topics) if (t.trim().isNotEmpty) t.trim()]));
+
+  Future<DateTime?> topicsSyncedAt() async =>
+      DateTime.tryParse(await _secrets.read(_topicsSyncedAt) ?? '');
+  Future<void> setTopicsSyncedAt(DateTime t) =>
+      _secrets.write(_topicsSyncedAt, t.toIso8601String());
 
   Future<AiMode> mode() async =>
       _byName(AiMode.values, await _secrets.read(_mode)) ?? AiMode.auto;
