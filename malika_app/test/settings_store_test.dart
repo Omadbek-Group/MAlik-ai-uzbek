@@ -41,4 +41,11 @@ void main() {
     await store.setPcUrl('http://192.168.1.17:5050');
     expect(await store.pcUrl(), 'http://192.168.1.17:5050');
   });
+
+  test("mavzular ro'yxati saqlanadi, bo'shlari tashlanadi", () async {
+    final store = SettingsStore(MemorySecretStore());
+    expect(await store.topics(), isEmpty);
+    await store.setTopics(['Ob-havo', '  ', 'Futbol yangiliklari']);
+    expect(await store.topics(), ['Ob-havo', 'Futbol yangiliklari']);
+  });
 }

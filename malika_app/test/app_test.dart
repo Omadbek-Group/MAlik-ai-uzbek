@@ -86,4 +86,35 @@ void main() {
     expect(find.text('salom malika'), findsOneWidget);
     expect(find.text('Eshitdim'), findsOneWidget);
   });
+
+  testWidgets("AI javobi yonida Saqla tugmasi bor va bosilganda saqlaydi", (tester) async {
+    final settings = SettingsStore(MemorySecretStore());
+    final saved = <String>[];
+    final controller = ChatController(
+      router: BrainRouter(
+        offline: FakeProvider('offline', chunks: ['Foydali javob']),
+        online: const {},
+        settings: settings,
+        net: FakeConnectivity(online: false),
+      ),
+      confirm: (_) async => false,
+      executor: _NoopExecutor(),
+      saveToKnowledge: (t, b) async => saved.add(b),
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        chatControllerProvider.overrideWithValue(controller),
+        settingsStoreProvider.overrideWithValue(settings),
+      ],
+      child: const MalikaApp(),
+    ));
+    await tester.enterText(find.byKey(const Key('chat_input')), 'Savol');
+    await tester.tap(find.byKey(const Key('send_button')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Saqla'));
+    await tester.pumpAndSettle();
+
+    expect(saved, ['Foydali javob']);
+  });
 }

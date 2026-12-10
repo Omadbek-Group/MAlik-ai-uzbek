@@ -46,8 +46,13 @@ class BrainRouter {
   /// Berilsa: onlayn javoblar saqlanadi, internetsiz so'rovlarga qo'shiladi.
   final KnowledgeStore? knowledge;
 
-  Stream<BrainEvent> ask(LlmRequest r) async* {
+  /// [remember]: onlayn javobni zaxiraga yozish. [onlineOnly]: internetsiz modelga o'tmaslik.
+  Stream<BrainEvent> ask(LlmRequest r, {bool remember = true, bool onlineOnly = false}) async* {
     final provider = await _pickOnline();
+    if (provider == null && onlineOnly) {
+      yield const NoProviderAvailable();
+      return;
+    }
     if (provider != null) {
       final answer = StringBuffer();
       try {
@@ -55,12 +60,16 @@ class BrainRouter {
           answer.write(chunk);
           yield TextChunk(chunk);
         }
-        await _remember(r, answer.toString());
+        if (remember) await _remember(r, answer.toString());
         return;
       } on RefusalException catch (e) {
         yield Refused(e.category);
         return;
       } on LlmException catch (e) {
+        if (onlineOnly) {
+          yield const NoProviderAvailable();
+          return;
+        }
         yield SwitchedToOffline(e.message.isEmpty ? e.code : e.message);
       }
     }

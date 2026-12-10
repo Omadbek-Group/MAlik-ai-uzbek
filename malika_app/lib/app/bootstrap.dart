@@ -14,8 +14,10 @@ import '../brain/claude_provider.dart';
 import '../brain/connectivity.dart';
 import '../brain/gemini_provider.dart';
 import '../brain/gemma_provider.dart';
+import '../brain/image_generator.dart';
 import '../chat/chat_controller.dart';
 import '../knowledge/knowledge_store.dart';
+import '../knowledge/topic_sync.dart';
 import '../models/model_catalog.dart';
 import '../models/model_manager.dart';
 import '../models/models_screen.dart';
@@ -86,7 +88,11 @@ class Services {
       }),
       log: log,
       speak: voice.say,
+      drawImage: ImageGenerator(client, settings, net).generate,
+      saveToKnowledge: (title, body) =>
+          knowledge.add(source: 'saved', title: title, body: body),
     );
+    TopicSync(router, knowledge, net, settings).start();
     pc.logs.listen(controller.addNote);
     final savedPc = parsePanelUrl(await settings.pcUrl() ?? '');
     if (savedPc != null) {

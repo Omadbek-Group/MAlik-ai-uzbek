@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malika_app/actions/action_executor.dart';
 import 'package:malika_app/actions/action_log.dart';
 import 'package:malika_app/actions/phone_action.dart';
 import 'package:malika_app/brain/brain_router.dart';
+import 'package:malika_app/brain/llm_provider.dart';
 import 'package:malika_app/chat/chat_controller.dart';
 import 'package:malika_app/chat/chat_message.dart';
 import 'package:malika_app/settings/settings_store.dart';
@@ -126,5 +129,58 @@ void main() {
     c.addNote('Telegram ochildi');
     expect(c.messages.single.role, Role.system);
     expect(c.messages.single.text, 'Kompyuter: Telegram ochildi');
+  });
+
+  group('rasm va saqlash', () {
+    ChatController make({
+      Future<Uint8List> Function(String)? draw,
+      Future<void> Function(String, String)? save,
+    }) =>
+        ChatController(
+          router: BrainRouter(
+            offline: offline,
+            online: const {},
+            settings: SettingsStore(MemorySecretStore()),
+            net: FakeConnectivity(online: false),
+          ),
+          confirm: (_) async => false,
+          executor: executor,
+          drawImage: draw,
+          saveToKnowledge: save,
+        );
+
+    test("'rasm chiz' so'rovi rasm yaratuvchiga ketadi, AI'ga emas", () async {
+      String? prompt;
+      final c = make(draw: (p) async {
+        prompt = p;
+        return Uint8List.fromList([7, 7]);
+      });
+
+      await c.send("Rasm chiz: tog'lar");
+
+      expect(prompt, "tog'lar");
+      expect(offline.calls, 0);
+      expect(c.messages.last.role, Role.ai);
+      expect(c.messages.last.image, [7, 7]);
+    });
+
+    test("rasm yaratuvchi xato bersa tizim xabari chiqadi", () async {
+      final c = make(draw: (_) async => throw LlmException('offline', 'Rasm chizish uchun internet kerak'));
+      await c.send('rasm chiz mushuk');
+      expect(c.messages.last.role, Role.system);
+      expect(c.messages.last.text, contains('internet kerak'));
+    });
+
+    test("Saqla: AI javobi savol sarlavhasi bilan zaxiraga yoziladi", () async {
+      offline.chunks = ['Javob matni'];
+      final saved = <(String, String)>[];
+      final c = make(save: (t, b) async => saved.add((t, b)));
+      await c.send('Savol nima?');
+
+      await c.save(c.messages.last);
+
+      expect(saved, [('Savol nima?', 'Javob matni')]);
+      expect(c.messages.last.text, contains('saqlandi'));
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 enum AiMode { auto, offlineOnly }
@@ -35,6 +37,7 @@ class SettingsStore {
   static const _preferredOnline = 'preferred_online';
   static const _hfToken = 'hf_token';
   static const _pcUrl = 'pc_url';
+  static const _topics = 'topics';
 
   Future<String?> geminiKey() => _nonEmpty(_geminiKey);
   Future<String?> claudeKey() => _nonEmpty(_claudeKey);
@@ -46,6 +49,17 @@ class SettingsStore {
 
   Future<String?> pcUrl() => _nonEmpty(_pcUrl);
   Future<void> setPcUrl(String? v) => _secrets.write(_pcUrl, _clean(v));
+
+  /// Wi‑Fi'da yangilanadigan mavzular.
+  Future<List<String>> topics() async {
+    final raw = await _secrets.read(_topics);
+    if (raw == null) return const [];
+    final list = jsonDecode(raw);
+    return list is List ? [for (final t in list) if (t is String) t] : const [];
+  }
+
+  Future<void> setTopics(List<String> topics) => _secrets.write(
+      _topics, jsonEncode([for (final t in topics) if (t.trim().isNotEmpty) t.trim()]));
 
   Future<AiMode> mode() async =>
       _byName(AiMode.values, await _secrets.read(_mode)) ?? AiMode.auto;

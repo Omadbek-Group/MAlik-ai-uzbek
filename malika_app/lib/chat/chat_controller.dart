@@ -7,6 +7,7 @@ import '../actions/action_log.dart';
 import '../actions/action_parser.dart';
 import '../actions/phone_action.dart';
 import '../brain/brain_router.dart';
+import '../brain/image_generator.dart';
 import '../brain/llm_provider.dart';
 import 'chat_message.dart';
 
@@ -21,6 +22,8 @@ class ChatController extends ChangeNotifier {
     required this.executor,
     this.log,
     this.speak,
+    this.drawImage,
+    this.saveToKnowledge,
   });
 
   final BrainRouter router;
@@ -30,6 +33,12 @@ class ChatController extends ChangeNotifier {
 
   /// Berilsa, AI javobi ovozda aytiladi.
   final Future<void> Function(String text)? speak;
+
+  /// "Rasm chiz ..." so'rovlari uchun (internet kerak).
+  final Future<Uint8List> Function(String prompt)? drawImage;
+
+  /// "Saqla" tugmasi: (sarlavha, matn) ni telefondagi zaxiraga yozadi.
+  final Future<void> Function(String title, String body)? saveToKnowledge;
 
   final List<ChatMessage> messages = [];
   bool busy = false;
@@ -50,6 +59,13 @@ class ChatController extends ChangeNotifier {
     if (t.isEmpty || busy) return;
     busy = true;
     _add(Role.user, t);
+    final prompt = drawImage == null ? null : imagePromptOf(t);
+    if (prompt != null) {
+      await _draw(prompt);
+      busy = false;
+      notifyListeners();
+      return;
+    }
     final history = messages.where((m) => m.role != Role.system).toList();
     final ai = _add(Role.ai, '');
     try {
@@ -80,6 +96,33 @@ class ChatController extends ChangeNotifier {
     }
     busy = false;
     notifyListeners();
+  }
+
+  Future<void> _draw(String prompt) async {
+    try {
+      final bytes = await drawImage!(prompt);
+      final m = _add(Role.ai, prompt);
+      m.image = bytes;
+    } on LlmException catch (e) {
+      _add(Role.system, 'Rasm chizilmadi: ${e.message.isEmpty ? e.code : e.message}');
+    }
+  }
+
+  /// AI javobini (oldidagi savol sarlavhasi bilan) zaxiraga saqlaydi.
+  Future<void> save(ChatMessage ai) async {
+    final store = saveToKnowledge;
+    if (store == null || ai.role != Role.ai || ai.text.isEmpty) return;
+    final i = messages.indexOf(ai);
+    var title = ai.text;
+    for (var j = i - 1; j >= 0; j--) {
+      if (messages[j].role == Role.user) {
+        title = messages[j].text;
+        break;
+      }
+    }
+    if (title.length > 80) title = title.substring(0, 80);
+    await store(title, ai.text);
+    _add(Role.system, "Telefonga saqlandi — internetsiz ham eslayman.");
   }
 
   Future<void> _handleAction(ChatMessage ai) async {

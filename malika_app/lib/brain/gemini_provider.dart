@@ -75,6 +75,9 @@ class GeminiProvider implements LlmProvider {
         ],
       },
       'contents': contents,
+      'tools': [
+        {'google_search': <String, dynamic>{}},
+      ],
     };
   }
 }

@@ -90,7 +90,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: ListView.builder(
                 padding: const EdgeInsets.all(12),
                 itemCount: c.messages.length,
-                itemBuilder: (context, i) => _Bubble(message: c.messages[i]),
+                itemBuilder: (context, i) => _Bubble(
+                  message: c.messages[i],
+                  onSave: c.saveToKnowledge == null ? null : () => c.save(c.messages[i]),
+                ),
               ),
             ),
             if (c.busy) const LinearProgressIndicator(minHeight: 2),
@@ -135,9 +138,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({required this.message, this.onSave});
 
   final ChatMessage message;
+  final VoidCallback? onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +157,8 @@ class _Bubble extends StatelessWidget {
       );
     }
     final mine = message.role == Role.user;
-    return Align(
+    final image = message.image;
+    final bubble = Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
@@ -163,8 +168,32 @@ class _Bubble extends StatelessWidget {
           color: mine ? scheme.primaryContainer : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(message.text),
+        child: image == null
+            ? Text(message.text)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(image, fit: BoxFit.cover),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(message.text),
+                ],
+              ),
       ),
+    );
+    if (mine || onSave == null || image != null) return bubble;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Flexible(child: bubble),
+        IconButton(
+          icon: const Icon(Icons.bookmark_add_outlined, size: 20),
+          tooltip: 'Saqla',
+          onPressed: onSave,
+        ),
+      ],
     );
   }
 }

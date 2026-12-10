@@ -69,4 +69,17 @@ void main() {
       throwsA(isA<LlmException>().having((e) => e.code, 'code', 'auth')),
     );
   });
+
+  test("so'rovda Google qidiruvi yoqilgan", () async {
+    late http.Request sent;
+    final client = MockClient((req) async {
+      sent = req;
+      return http.Response(_chunk('ok'), 200);
+    });
+    await GeminiProvider(client, settings).generate(_request).toList();
+    final body = jsonDecode(sent.body) as Map<String, dynamic>;
+    expect(body['tools'], [
+      {'google_search': <String, dynamic>{}},
+    ]);
+  });
 }

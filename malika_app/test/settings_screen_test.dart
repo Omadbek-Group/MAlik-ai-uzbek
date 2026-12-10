@@ -15,7 +15,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('hf_token')), 'hf_x');
     await tester.tap(find.byKey(const Key('offline_only')));
     await tester.tap(find.text('Claude'));
-    await tester.ensureVisible(find.byKey(const Key('save_settings')));
+    await tester.scrollUntilVisible(find.byKey(const Key('save_settings')), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save_settings')));
     await tester.pumpAndSettle();
@@ -47,7 +47,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Kompyuterga ulanish'));
+    await tester.scrollUntilVisible(find.text('Kompyuterga ulanish'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kompyuterga ulanish'));
     expect(opened, isTrue);

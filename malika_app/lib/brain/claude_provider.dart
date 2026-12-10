@@ -93,6 +93,9 @@ class ClaudeProvider implements LlmProvider {
       'fallbacks': 'default',
       'output_config': {'effort': 'low'},
       'system': r.system,
+      'tools': [
+        {'type': 'web_search_20260209', 'name': 'web_search'},
+      ],
       'messages': messages,
     };
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'settings_store.dart';
+import 'topics_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -104,6 +105,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Modellar'),
             subtitle: const Text('Internetsiz AI va ovoz modellarini yuklab olish'),
             onTap: widget.onOpenModels,
+          ),
+          ListTile(
+            leading: const Icon(Icons.topic_outlined),
+            title: const Text('Mavzular'),
+            subtitle: const Text("Wi‑Fi'da yangilanadigan ma'lumotlar"),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => TopicsScreen(store: widget.store),
+            )),
           ),
           ListTile(
             leading: const Icon(Icons.computer),

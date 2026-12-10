@@ -102,4 +102,11 @@ void main() {
     expect(await p.isReady(), isFalse);
     expect(p.id, 'claude');
   });
+
+  test("so'rovda veb qidiruv vositasi bor", () {
+    final body = ClaudeProvider.buildBody(_request);
+    final tools = body['tools'] as List;
+    expect((tools.first as Map)['type'], 'web_search_20260209');
+    expect((tools.first as Map)['name'], 'web_search');
+  });
 }
