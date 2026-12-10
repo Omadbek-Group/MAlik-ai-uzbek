@@ -22,8 +22,8 @@ abstract class ActionExecutor {
 class AndroidActionExecutor implements ActionExecutor {
   AndroidActionExecutor({this.sendToPc});
 
-  /// Kompyuterdagi Malikaga buyruq yuboradi (ulanmagan bo'lsa `null`).
-  final Future<void> Function(String command)? sendToPc;
+  /// Kompyuterdagi Malikaga buyruq yuboradi; ulanmagan bo'lsa `false` qaytaradi.
+  final Future<bool> Function(String command)? sendToPc;
 
   static const _packages = {
     'telegram': 'org.telegram.messenger',
@@ -42,8 +42,9 @@ class AndroidActionExecutor implements ActionExecutor {
   Future<ActionResult> run(PhoneAction a) async {
     if (a is PcCommand) {
       final send = sendToPc;
-      if (send == null) return const ActionResult(false, 'Kompyuter ulanmagan.');
-      await send(a.command);
+      if (send == null || !await send(a.command)) {
+        return const ActionResult(false, 'Kompyuter ulanmagan. Sozlamalar → Kompyuterga ulanish.');
+      }
       return const ActionResult(true, 'Buyruq kompyuterga yuborildi.');
     }
     if (!Platform.isAndroid) {

@@ -51,12 +51,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _openSettings() {
     final models = ref.read(modelsScreenBuilderProvider);
+    final pc = ref.read(pcLinkScreenBuilderProvider);
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => SettingsScreen(
         store: ref.read(settingsStoreProvider),
         onOpenModels: () {
           if (models != null) Navigator.of(context).push(MaterialPageRoute<void>(builder: models));
         },
+        onOpenPcLink: pc == null
+            ? null
+            : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: pc)),
       ),
     ));
   }

@@ -19,6 +19,8 @@ import '../knowledge/knowledge_store.dart';
 import '../models/model_catalog.dart';
 import '../models/model_manager.dart';
 import '../models/models_screen.dart';
+import '../pc_link/pc_link.dart';
+import '../pc_link/pc_link_screen.dart';
 import '../settings/settings_store.dart';
 import '../voice/speech_input.dart';
 import '../voice/speech_output.dart';
@@ -32,12 +34,14 @@ class Services {
     required this.controller,
     required this.models,
     required this.voice,
+    required this.pc,
   });
 
   final SettingsStore settings;
   final ChatController controller;
   final ModelManager models;
   final VoiceController voice;
+  final PcLink pc;
 
   static Future<Services> create() async {
     final settings = SettingsStore(SecureSecretStore());
@@ -68,18 +72,44 @@ class Services {
           await models.fileFor('vosk-uz') == null ? null : models.dirFor('vosk-uz')),
       SystemTtsOutput(),
     );
+    final pc = PcLink(IoPcSocket());
     final controller = ChatController(
       router: router,
       confirm: (a) async {
         final ctx = malikaNavigatorKey.currentContext;
         return ctx != null && await const PermissionGate().confirm(ctx, a);
       },
-      executor: AndroidActionExecutor(),
+      executor: AndroidActionExecutor(sendToPc: (cmd) async {
+        if (!pc.connected) return false;
+        await pc.sendCommand(cmd);
+        return true;
+      }),
       log: log,
       speak: voice.say,
     );
-    return Services(settings: settings, controller: controller, models: models, voice: voice);
+    pc.logs.listen(controller.addNote);
+    final savedPc = parsePanelUrl(await settings.pcUrl() ?? '');
+    if (savedPc != null) {
+      // Saqlangan kompyuterga jimgina ulanishga urinadi; bo'lmasa — keyinroq qo'lda.
+      pc.connect(savedPc).catchError((Object _) {});
+    }
+    return Services(
+        settings: settings, controller: controller, models: models, voice: voice, pc: pc);
   }
+
+  WidgetBuilder get pcLinkScreen => (_) => FutureBuilder<String?>(
+        future: settings.pcUrl(),
+        builder: (context, snap) => snap.connectionState != ConnectionState.done
+            ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+            : PcLinkScreen(
+                connected: pc.connected,
+                initialUrl: snap.data,
+                onConnect: (u) async {
+                  await pc.connect(u);
+                  await settings.setPcUrl(u.toString());
+                },
+              ),
+      );
 
   WidgetBuilder get modelsScreen => (_) => ModelsScreen(
         catalog: modelCatalog,

@@ -34,6 +34,7 @@ class SettingsStore {
   static const _mode = 'ai_mode';
   static const _preferredOnline = 'preferred_online';
   static const _hfToken = 'hf_token';
+  static const _pcUrl = 'pc_url';
 
   Future<String?> geminiKey() => _nonEmpty(_geminiKey);
   Future<String?> claudeKey() => _nonEmpty(_claudeKey);
@@ -42,6 +43,9 @@ class SettingsStore {
 
   Future<String?> hfToken() => _nonEmpty(_hfToken);
   Future<void> setHfToken(String? v) => _secrets.write(_hfToken, _clean(v));
+
+  Future<String?> pcUrl() => _nonEmpty(_pcUrl);
+  Future<void> setPcUrl(String? v) => _secrets.write(_pcUrl, _clean(v));
 
   Future<AiMode> mode() async =>
       _byName(AiMode.values, await _secrets.read(_mode)) ?? AiMode.auto;

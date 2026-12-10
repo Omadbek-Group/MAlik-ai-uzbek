@@ -17,6 +17,9 @@ final chatControllerProvider = Provider<ChatController>(
 /// Modellar ekrani `main()` da beriladi (testlarda bo'sh).
 final modelsScreenBuilderProvider = Provider<WidgetBuilder?>((ref) => null);
 
+/// Kompyuterga ulanish ekrani `main()` da beriladi (testlarda bo'sh).
+final pcLinkScreenBuilderProvider = Provider<WidgetBuilder?>((ref) => null);
+
 /// Ovoz (yo'q bo'lsa mikrofon tugmasi faqat xabar ko'rsatadi).
 final voiceControllerProvider = Provider<VoiceController?>((ref) => null);
 

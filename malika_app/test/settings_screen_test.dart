@@ -15,6 +15,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('hf_token')), 'hf_x');
     await tester.tap(find.byKey(const Key('offline_only')));
     await tester.tap(find.text('Claude'));
+    await tester.ensureVisible(find.byKey(const Key('save_settings')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save_settings')));
     await tester.pumpAndSettle();
 
@@ -32,5 +34,22 @@ void main() {
 
     final field = tester.widget<TextField>(find.byKey(const Key('claude_key')));
     expect(field.obscureText, isTrue);
+  });
+
+  testWidgets("kompyuterga ulanish bo'limi ochiladi", (tester) async {
+    var opened = false;
+    await tester.pumpWidget(MaterialApp(
+      home: SettingsScreen(
+        store: SettingsStore(MemorySecretStore()),
+        onOpenModels: () {},
+        onOpenPcLink: () => opened = true,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Kompyuterga ulanish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kompyuterga ulanish'));
+    expect(opened, isTrue);
   });
 }

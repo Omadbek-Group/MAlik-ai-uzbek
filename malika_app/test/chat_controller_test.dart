@@ -120,4 +120,11 @@ void main() {
 
     expect(spoken, ['Chiroq yoqiladi.']);
   });
+
+  test("tashqi eslatma (kompyuter javobi) chatga tizim xabari sifatida qo'shiladi", () async {
+    final c = controller(allow: true);
+    c.addNote('Telegram ochildi');
+    expect(c.messages.single.role, Role.system);
+    expect(c.messages.single.text, 'Kompyuter: Telegram ochildi');
+  });
 }

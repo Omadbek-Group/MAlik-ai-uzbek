@@ -13,6 +13,7 @@ Future<void> main() async {
       chatControllerProvider.overrideWithValue(s.controller),
       modelsScreenBuilderProvider.overrideWithValue(s.modelsScreen),
       voiceControllerProvider.overrideWithValue(s.voice),
+      pcLinkScreenBuilderProvider.overrideWithValue(s.pcLinkScreen),
     ],
     child: const MalikaApp(),
   ));

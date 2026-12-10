@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import 'settings_store.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store, required this.onOpenModels});
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    required this.onOpenModels,
+    this.onOpenPcLink,
+  });
 
   final SettingsStore store;
   final VoidCallback onOpenModels;
+  final VoidCallback? onOpenPcLink;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -98,6 +104,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Modellar'),
             subtitle: const Text('Internetsiz AI va ovoz modellarini yuklab olish'),
             onTap: widget.onOpenModels,
+          ),
+          ListTile(
+            leading: const Icon(Icons.computer),
+            title: const Text('Kompyuterga ulanish'),
+            subtitle: const Text("Kompyuterdagi Malikaga buyruq yuborish"),
+            enabled: widget.onOpenPcLink != null,
+            onTap: widget.onOpenPcLink,
           ),
           const SizedBox(height: 12),
           FilledButton(key: const Key('save_settings'), onPressed: _save, child: const Text('Saqlash')),

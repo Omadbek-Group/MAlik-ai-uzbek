@@ -35,4 +35,10 @@ void main() {
     await store.setHfToken(' hf_abc ');
     expect(await store.hfToken(), 'hf_abc');
   });
+
+  test("kompyuter manzili saqlanadi", () async {
+    final store = SettingsStore(MemorySecretStore());
+    await store.setPcUrl('http://192.168.1.17:5050');
+    expect(await store.pcUrl(), 'http://192.168.1.17:5050');
+  });
 }

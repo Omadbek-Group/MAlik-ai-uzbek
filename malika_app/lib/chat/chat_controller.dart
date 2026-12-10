@@ -42,6 +42,9 @@ class ChatController extends ChangeNotifier {
     return m;
   }
 
+  /// Kompyuterdagi Malikadan kelgan javobni chatga qo'shadi.
+  void addNote(String text) => _add(Role.system, 'Kompyuter: $text');
+
   Future<void> send(String text, {Uint8List? image}) async {
     final t = text.trim();
     if (t.isEmpty || busy) return;
