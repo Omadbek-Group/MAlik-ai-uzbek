@@ -15,8 +15,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Gemma 3 1B (kichik)'), findsOneWidget);
-    expect(find.textContaining('529 MB'), findsOneWidget);
-    expect(find.textContaining("kamida 635 MB bo'sh joy"), findsOneWidget);
+    expect(find.textContaining('557 MB'), findsOneWidget);
+    expect(find.textContaining("kamida 669 MB bo'sh joy"), findsOneWidget);
     expect(find.text('Tez orada'), findsOneWidget);
   });
 

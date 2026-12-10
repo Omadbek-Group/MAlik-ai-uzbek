@@ -44,10 +44,11 @@ const List<ModelSpec> modelCatalog = [
     gated: true,
     files: [
       ModelFile(
-        path: 'gemma3-1b-it-int4.task',
-        url: 'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task',
-        bytes: 554661243,
-        sha256: '****************************************************************',
+        path: 'gemma3-1b-it-int4.litertlm',
+        url: 'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm',
+        bytes: 584417280,
+        // Yopiq model: HF hash'ni faqat litsenziyani qabul qilgan hisobga ko'rsatadi.
+        sha256: null,
       ),
     ],
   ),
@@ -62,7 +63,8 @@ const List<ModelSpec> modelCatalog = [
         path: 'gemma-3n-E2B-it-int4.litertlm',
         url: 'https://huggingface.co/google/gemma-3n-E2B-it-litert-lm/resolve/main/gemma-3n-E2B-it-int4.litertlm',
         bytes: 3655827456,
-        sha256: '****************************************************************',
+        // Yopiq model: HF hash'ni faqat litsenziyani qabul qilgan hisobga ko'rsatadi.
+        sha256: null,
       ),
     ],
   ),

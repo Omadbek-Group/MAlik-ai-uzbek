@@ -146,7 +146,7 @@ void main() {
     for (final m in modelCatalog) {
       expect(m.purpose, isNotEmpty);
       for (final f in m.files) {
-        expect(f.sha256 == null || f.sha256!.length == 64, isTrue, reason: f.path);
+        expect(f.sha256 == null || RegExp(r'^[0-9a-f]{64}$').hasMatch(f.sha256!), isTrue, reason: f.path);
       }
     }
   });

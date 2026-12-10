@@ -1,3 +1,6 @@
+import '../chat/chat_message.dart';
+import '../knowledge/context_builder.dart';
+import '../knowledge/knowledge_store.dart';
 import '../settings/settings_store.dart';
 import 'connectivity.dart';
 import 'llm_provider.dart';
@@ -32,6 +35,7 @@ class BrainRouter {
     required this.online,
     required this.settings,
     required this.net,
+    this.knowledge,
   });
 
   final LlmProvider offline;
@@ -39,13 +43,19 @@ class BrainRouter {
   final SettingsStore settings;
   final Connectivity net;
 
+  /// Berilsa: onlayn javoblar saqlanadi, internetsiz so'rovlarga qo'shiladi.
+  final KnowledgeStore? knowledge;
+
   Stream<BrainEvent> ask(LlmRequest r) async* {
     final provider = await _pickOnline();
     if (provider != null) {
+      final answer = StringBuffer();
       try {
         await for (final chunk in provider.generate(r)) {
+          answer.write(chunk);
           yield TextChunk(chunk);
         }
+        await _remember(r, answer.toString());
         return;
       } on RefusalException catch (e) {
         yield Refused(e.category);
@@ -59,7 +69,7 @@ class BrainRouter {
       yield const NoProviderAvailable();
       return;
     }
-    await for (final chunk in offline.generate(r)) {
+    await for (final chunk in offline.generate(await _withKnowledge(r))) {
       yield TextChunk(chunk);
     }
   }
@@ -70,5 +80,30 @@ class BrainRouter {
     final p = online[await settings.preferredOnline()];
     if (p == null || !await p.isReady()) return null;
     return p;
+  }
+
+  String _question(LlmRequest r) {
+    for (final m in r.history.reversed) {
+      if (m.role == Role.user) return m.text;
+    }
+    return '';
+  }
+
+  Future<void> _remember(LlmRequest r, String answer) async {
+    final q = _question(r);
+    if (knowledge == null || q.isEmpty || answer.isEmpty) return;
+    final title = q.length <= 80 ? q : q.substring(0, 80);
+    await knowledge!.add(source: 'online', title: title, body: answer);
+  }
+
+  Future<LlmRequest> _withKnowledge(LlmRequest r) async {
+    if (knowledge == null) return r;
+    final hits = await knowledge!.search(_question(r));
+    if (hits.isEmpty) return r;
+    return LlmRequest(
+      history: r.history,
+      system: buildSystemPrompt(r.system, hits),
+      imageJpeg: r.imageJpeg,
+    );
   }
 }
