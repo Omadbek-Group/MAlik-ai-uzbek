@@ -25,6 +25,7 @@ import '../pc_link/pc_link.dart';
 import '../pc_link/pc_link_screen.dart';
 import '../settings/settings_store.dart';
 import '../voice/speech_input.dart';
+import '../voice/gemini_voice.dart';
 import '../voice/speech_output.dart';
 import '../voice/voice_controller.dart';
 import 'malika_app.dart';
@@ -72,7 +73,10 @@ class Services {
     final voice = VoiceController(
       SherpaSpeechInput(() async =>
           await models.fileFor('vosk-uz') == null ? null : models.dirFor('vosk-uz')),
-      SystemTtsOutput(),
+      BestVoiceOutput(
+        GeminiVoiceOutput(client, settings, net, AudioPlayersSink()),
+        SystemTtsOutput(),
+      ),
     );
     final pc = PcLink(IoPcSocket());
     final controller = ChatController(
