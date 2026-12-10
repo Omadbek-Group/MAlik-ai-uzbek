@@ -33,11 +33,15 @@ class SettingsStore {
   static const _claudeKey = 'claude_key';
   static const _mode = 'ai_mode';
   static const _preferredOnline = 'preferred_online';
+  static const _hfToken = 'hf_token';
 
   Future<String?> geminiKey() => _nonEmpty(_geminiKey);
   Future<String?> claudeKey() => _nonEmpty(_claudeKey);
   Future<void> setGeminiKey(String? v) => _secrets.write(_geminiKey, _clean(v));
   Future<void> setClaudeKey(String? v) => _secrets.write(_claudeKey, _clean(v));
+
+  Future<String?> hfToken() => _nonEmpty(_hfToken);
+  Future<void> setHfToken(String? v) => _secrets.write(_hfToken, _clean(v));
 
   Future<AiMode> mode() async =>
       _byName(AiMode.values, await _secrets.read(_mode)) ?? AiMode.auto;

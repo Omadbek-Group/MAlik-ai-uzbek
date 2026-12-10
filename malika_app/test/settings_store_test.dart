@@ -28,4 +28,11 @@ void main() {
     expect(await again.mode(), AiMode.offlineOnly);
     expect(await again.preferredOnline(), OnlineAi.claude);
   });
+
+  test("Hugging Face tokeni saqlanadi", () async {
+    final store = SettingsStore(MemorySecretStore());
+    expect(await store.hfToken(), isNull);
+    await store.setHfToken(' hf_abc ');
+    expect(await store.hfToken(), 'hf_abc');
+  });
 }
