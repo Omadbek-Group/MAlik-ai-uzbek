@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/bootstrap.dart';
 import 'app/malika_app.dart';
 
-void main() {
-  runApp(const ProviderScope(child: MalikaApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final s = await Services.create();
+  runApp(ProviderScope(
+    overrides: [
+      settingsStoreProvider.overrideWithValue(s.settings),
+      chatControllerProvider.overrideWithValue(s.controller),
+      modelsScreenBuilderProvider.overrideWithValue(s.modelsScreen),
+    ],
+    child: const MalikaApp(),
+  ));
 }

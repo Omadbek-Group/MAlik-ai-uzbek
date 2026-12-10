@@ -7,5 +7,6 @@ Future<KnowledgeStore> openTestStore({int maxBytes = 200 * 1024 * 1024}) {
     inMemoryDatabasePath,
     maxBytes: maxBytes,
     factory: databaseFactoryFfiNoIsolate,
+    singleInstance: false,
   );
 }

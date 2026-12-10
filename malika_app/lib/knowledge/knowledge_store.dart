@@ -22,11 +22,13 @@ class KnowledgeStore {
     String path, {
     int maxBytes = 200 * 1024 * 1024,
     DatabaseFactory? factory,
+    bool singleInstance = true,
   }) async {
     final db = await (factory ?? databaseFactory).openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: 1,
+        singleInstance: singleInstance,
         onCreate: (db, _) async {
           await db.execute('''
             CREATE TABLE entries(
