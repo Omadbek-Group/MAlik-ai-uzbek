@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,31 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _input = TextEditingController();
+  StreamSubscription<String>? _heard;
+  bool _listening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final voice = ref.read(voiceControllerProvider);
+    _heard = voice?.finalTranscripts.listen((t) => ref.read(chatControllerProvider).send(t));
+  }
+
+  Future<void> _toggleMic() async {
+    final voice = ref.read(voiceControllerProvider);
+    if (voice == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Ovozli rejim hali sozlanmagan.")),
+      );
+      return;
+    }
+    if (_listening) {
+      await voice.stopListening();
+    } else {
+      await voice.startListening();
+    }
+    if (mounted) setState(() => _listening = !_listening);
+  }
 
   Future<void> _send(ChatController c) async {
     final text = _input.text;
@@ -36,6 +63,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _heard?.cancel();
     _input.dispose();
     super.dispose();
   }
@@ -70,9 +98,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   children: [
                     IconButton(
                       key: const Key('mic_button'),
-                      icon: const Icon(Icons.mic),
-                      tooltip: 'Gapirish',
-                      onPressed: () {},
+                      icon: Icon(_listening ? Icons.stop_circle : Icons.mic),
+                      tooltip: _listening ? "To'xtatish" : 'Gapirish',
+                      onPressed: _toggleMic,
                     ),
                     Expanded(
                       child: TextField(

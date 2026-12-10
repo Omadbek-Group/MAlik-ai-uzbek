@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../chat/chat_controller.dart';
 import '../chat/chat_screen.dart';
 import '../settings/settings_store.dart';
+import '../voice/voice_controller.dart';
 
 final settingsStoreProvider =
     Provider<SettingsStore>((ref) => SettingsStore(SecureSecretStore()));
@@ -15,6 +16,9 @@ final chatControllerProvider = Provider<ChatController>(
 
 /// Modellar ekrani `main()` da beriladi (testlarda bo'sh).
 final modelsScreenBuilderProvider = Provider<WidgetBuilder?>((ref) => null);
+
+/// Ovoz (yo'q bo'lsa mikrofon tugmasi faqat xabar ko'rsatadi).
+final voiceControllerProvider = Provider<VoiceController?>((ref) => null);
 
 final malikaNavigatorKey = GlobalKey<NavigatorState>();
 

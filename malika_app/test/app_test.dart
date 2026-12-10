@@ -8,7 +8,11 @@ import 'package:malika_app/brain/brain_router.dart';
 import 'package:malika_app/chat/chat_controller.dart';
 import 'package:malika_app/settings/settings_store.dart';
 
+import 'package:malika_app/voice/speech_input.dart';
+import 'package:malika_app/voice/voice_controller.dart';
+
 import 'support/fakes.dart';
+import 'support/voice_fakes.dart';
 import 'support/memory_secret_store.dart';
 
 class _NoopExecutor implements ActionExecutor {
@@ -46,5 +50,40 @@ void main() {
 
     expect(find.text('Salom'), findsOneWidget);
     expect(find.text('Salom, Ustoz!'), findsOneWidget);
+  });
+
+  testWidgets("mikrofon: aytilgan gap chatga yuboriladi", (tester) async {
+    final settings = SettingsStore(MemorySecretStore());
+    final input = FakeInput();
+    final controller = ChatController(
+      router: BrainRouter(
+        offline: FakeProvider('offline', chunks: ['Eshitdim']),
+        online: const {},
+        settings: settings,
+        net: FakeConnectivity(online: false),
+      ),
+      confirm: (_) async => false,
+      executor: _NoopExecutor(),
+    );
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        chatControllerProvider.overrideWithValue(controller),
+        settingsStoreProvider.overrideWithValue(settings),
+        voiceControllerProvider.overrideWithValue(VoiceController(input, FakeOutput([]))),
+      ],
+      child: const MalikaApp(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('mic_button')));
+    await tester.pumpAndSettle();
+    expect(input.calls, contains('listen'));
+
+    input.controller.add(const Transcript('salom malika', isFinal: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('salom malika'), findsOneWidget);
+    expect(find.text('Eshitdim'), findsOneWidget);
   });
 }

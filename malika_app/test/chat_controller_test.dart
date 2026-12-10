@@ -100,4 +100,24 @@ void main() {
     expect(c.messages.last.role, Role.system);
     expect(c.messages.last.text, contains('modelni yuklab oling'));
   });
+
+  test("javob tugagach speak chaqiriladi (amal bloki siz)", () async {
+    offline.chunks = ['Chiroq yoqiladi.\n```action\n{"type":"torch","on":true}\n```'];
+    final spoken = <String>[];
+    final c = ChatController(
+      router: BrainRouter(
+        offline: offline,
+        online: const {},
+        settings: SettingsStore(MemorySecretStore()),
+        net: FakeConnectivity(online: false),
+      ),
+      confirm: (_) async => false,
+      executor: executor,
+      speak: (t) async => spoken.add(t),
+    );
+
+    await c.send('Chiroqni yoq');
+
+    expect(spoken, ['Chiroq yoqiladi.']);
+  });
 }

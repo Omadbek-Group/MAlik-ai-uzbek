@@ -20,6 +20,9 @@ import '../models/model_catalog.dart';
 import '../models/model_manager.dart';
 import '../models/models_screen.dart';
 import '../settings/settings_store.dart';
+import '../voice/speech_input.dart';
+import '../voice/speech_output.dart';
+import '../voice/voice_controller.dart';
 import 'malika_app.dart';
 
 /// Haqiqiy xizmatlar (telefonda).
@@ -28,11 +31,13 @@ class Services {
     required this.settings,
     required this.controller,
     required this.models,
+    required this.voice,
   });
 
   final SettingsStore settings;
   final ChatController controller;
   final ModelManager models;
+  final VoiceController voice;
 
   static Future<Services> create() async {
     final settings = SettingsStore(SecureSecretStore());
@@ -58,6 +63,11 @@ class Services {
       net: net,
       knowledge: knowledge,
     );
+    final voice = VoiceController(
+      SherpaSpeechInput(() async =>
+          await models.fileFor('vosk-uz') == null ? null : models.dirFor('vosk-uz')),
+      SystemTtsOutput(),
+    );
     final controller = ChatController(
       router: router,
       confirm: (a) async {
@@ -66,8 +76,9 @@ class Services {
       },
       executor: AndroidActionExecutor(),
       log: log,
+      speak: voice.say,
     );
-    return Services(settings: settings, controller: controller, models: models);
+    return Services(settings: settings, controller: controller, models: models, voice: voice);
   }
 
   WidgetBuilder get modelsScreen => (_) => ModelsScreen(

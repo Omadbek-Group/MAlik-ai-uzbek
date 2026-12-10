@@ -20,12 +20,16 @@ class ChatController extends ChangeNotifier {
     required this.confirm,
     required this.executor,
     this.log,
+    this.speak,
   });
 
   final BrainRouter router;
   final Future<bool> Function(PhoneAction) confirm;
   final ActionExecutor executor;
   final ActionLog? log;
+
+  /// Berilsa, AI javobi ovozda aytiladi.
+  final Future<void> Function(String text)? speak;
 
   final List<ChatMessage> messages = [];
   bool busy = false;
@@ -78,6 +82,7 @@ class ChatController extends ChangeNotifier {
   Future<void> _handleAction(ChatMessage ai) async {
     final parsed = parseAiReply(ai.text);
     final action = parsed.action;
+    if (parsed.text.isNotEmpty) await speak?.call(parsed.text);
     if (action == null) return;
     ai.text = parsed.text;
     if (ai.text.isEmpty) messages.remove(ai);
