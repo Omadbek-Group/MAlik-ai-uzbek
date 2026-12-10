@@ -30,3 +30,11 @@ abstract class LlmProvider {
   /// Javob matnini bo'laklab qaytaradi; xatoda [LlmException] tashlaydi.
   Stream<String> generate(LlmRequest r);
 }
+
+/// Onlayn AI so'rovni xavfsizlik sababli rad etdi. Bu holatda internetsiz
+/// modelga o'tilmaydi.
+class RefusalException extends LlmException {
+  RefusalException([this.category]) : super('refusal', 'So\'rov rad etildi');
+
+  final String? category;
+}

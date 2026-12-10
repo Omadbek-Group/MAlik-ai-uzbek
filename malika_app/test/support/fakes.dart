@@ -12,6 +12,9 @@ class FakeProvider implements LlmProvider {
   /// Shuncha bo'lakdan keyin `LlmException('network')` tashlaydi.
   int? failAfter;
   int calls = 0;
+
+  /// Berilsa, birinchi bo'lakdan oldin shu xato tashlanadi.
+  Object? error;
   LlmRequest? lastRequest;
 
   @override
@@ -21,6 +24,7 @@ class FakeProvider implements LlmProvider {
   Stream<String> generate(LlmRequest r) async* {
     calls++;
     lastRequest = r;
+    if (error != null) throw error!;
     for (var i = 0; i < chunks.length; i++) {
       if (failAfter != null && i >= failAfter!) {
         throw LlmException('network', 'aloqa uzildi');

@@ -72,6 +72,15 @@ void main() {
     expect((events[2] as TextChunk).text, 'offline javob');
   });
 
+  test("rad etilsa (refusal) Refused chiqadi va offline'ga o'tilmaydi", () async {
+    claude.error = RefusalException('cyber');
+    final events = await router().ask(request).toList();
+
+    expect(events, [isA<Refused>()]);
+    expect((events.single as Refused).category, 'cyber');
+    expect(offline.calls, 0);
+  });
+
   test('hech biri tayyor emas -> NoProviderAvailable', () async {
     net.online = false;
     offline.ready = false;

@@ -47,6 +47,9 @@ class BrainRouter {
           yield TextChunk(chunk);
         }
         return;
+      } on RefusalException catch (e) {
+        yield Refused(e.category);
+        return;
       } on LlmException catch (e) {
         yield SwitchedToOffline(e.message.isEmpty ? e.code : e.message);
       }
