@@ -46,19 +46,31 @@ class Services {
   final VoiceController voice;
   final PcLink pc;
 
+  /// Ishga tushishning qaysi bosqichida turgani (xato ekranida ko'rsatiladi).
+  static String step = 'boshlanish';
+
   static Future<Services> create() async {
     final settings = SettingsStore(SecureSecretStore());
-    await FlutterEdgeAi.initialize(
-      inferenceEngines: const [LiteRtLmEngine()],
-      huggingFaceToken: await settings.hfToken(),
-    );
+    // Internetsiz AI ishga tushmasa ham ilova ochilsin: onlayn AI ishlayveradi.
+    step = 'internetsiz AI (LiteRT-LM)';
+    try {
+      await FlutterEdgeAi.initialize(
+        inferenceEngines: const [LiteRtLmEngine()],
+        huggingFaceToken: await settings.hfToken(),
+      ).timeout(const Duration(seconds: 20));
+    } catch (e, st) {
+      debugPrint('FlutterEdgeAi.initialize xato: $e\n$st');
+    }
+    step = 'ilova papkasi';
     final support = await getApplicationSupportDirectory();
     final client = http.Client();
     final net = PlusConnectivity();
     final models = ModelManager(client, Directory('${support.path}/models'), net,
         hfToken: settings.hfToken);
+    step = "ma'lumotlar bazasi";
     final knowledge = await KnowledgeStore.open('${support.path}/knowledge.db');
     final log = await ActionLog.open(knowledge.database);
+    step = 'xizmatlar';
 
     final router = BrainRouter(
       offline: GemmaProvider(EdgeAiGemmaEngine(), models.fileFor),
@@ -98,6 +110,7 @@ class Services {
     );
     TopicSync(router, knowledge, net, settings).start();
     pc.logs.listen(controller.addNote);
+    step = 'sozlamalar';
     final savedPc = parsePanelUrl(await settings.pcUrl() ?? '');
     if (savedPc != null) {
       // Saqlangan kompyuterga jimgina ulanishga urinadi; bo'lmasa — keyinroq qo'lda.

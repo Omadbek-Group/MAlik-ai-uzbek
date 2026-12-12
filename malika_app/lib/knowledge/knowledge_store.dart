@@ -11,7 +11,7 @@ class KnowledgeHit {
   final String source;
 }
 
-/// Internetsiz qidiriladigan ma'lumot zaxirasi (SQLite FTS5).
+/// Internetsiz qidiriladigan ma'lumot zaxirasi (SQLite FTS5 yoki FTS4).
 class KnowledgeStore {
   KnowledgeStore._(this.database, this.maxBytes);
 
@@ -39,9 +39,17 @@ class KnowledgeStore {
               bytes INTEGER NOT NULL,
               created_at INTEGER NOT NULL
             )''');
-          await db.execute(
-            'CREATE VIRTUAL TABLE entries_fts USING fts5(text, tokenize="unicode61")',
-          );
+          // Android'ning ichki SQLite'ida ko'pincha FTS5 yo'q (FTS4 bor),
+          // kompyuterdagi sqlite3'da esa aksincha bo'lishi mumkin.
+          try {
+            await db.execute(
+              'CREATE VIRTUAL TABLE entries_fts USING fts5(text, tokenize="unicode61")',
+            );
+          } on DatabaseException {
+            await db.execute(
+              'CREATE VIRTUAL TABLE entries_fts USING fts4(text, tokenize=unicode61)',
+            );
+          }
         },
       ),
     );
@@ -66,15 +74,28 @@ class KnowledgeStore {
   Future<List<KnowledgeHit>> search(String q, {int limit = 5}) async {
     final tokens = searchTokens(q);
     if (tokens.isEmpty) return const [];
-    final match = tokens.map((t) => '"$t"*').join(' OR ');
+    // Tokenlar faqat harf/raqamdan iborat, shuning uchun qo'shtirnoqsiz prefiks so'rovi xavfsiz.
+    final match = tokens.map((t) => '$t*').join(' OR ');
     final rows = await database.rawQuery('''
-      SELECT e.title, e.body, e.source FROM entries_fts f
+      SELECT e.title, e.body, e.source, f.text AS ftext FROM entries_fts f
       JOIN entries e ON e.id = f.rowid
       WHERE entries_fts MATCH ?
-      ORDER BY bm25(entries_fts)
-      LIMIT ?''', [match, limit]);
+      ORDER BY e.id DESC
+      LIMIT ?''', [match, limit * 10]);
+    // FTS4'da bm25() yo'q, shuning uchun saralash shu yerda: ko'proq so'z mos kelgan yozuv oldinda, teng bo'lsa yangisi.
+    int score(Map<String, Object?> r) {
+      final words = searchTokens(r['ftext'] as String);
+      var s = 0;
+      for (final t in tokens) {
+        s += words.where((w) => w.startsWith(t)).length;
+      }
+      return s;
+    }
+
+    final scored = [for (var i = 0; i < rows.length; i++) (i, score(rows[i]), rows[i])]
+      ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
     return [
-      for (final r in rows)
+      for (final (_, _, r) in scored.take(limit))
         KnowledgeHit(
           title: r['title'] as String,
           snippet: _snippet(r['body'] as String),

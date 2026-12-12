@@ -31,6 +31,16 @@ void main() {
     expect(await k.search('uzum'), isNotEmpty);
   });
 
+  test("ko'proq so'z mos kelgan yozuv birinchi chiqadi", () async {
+    final k = await openTestStore();
+    await k.add(source: 'online', title: 'kam', body: 'olma bor');
+    await k.add(source: 'online', title: "ko'p", body: 'olma olma va nok');
+    await k.add(source: 'online', title: 'yoq', body: 'uzum');
+
+    final hits = await k.search('olma nok');
+    expect(hits.map((h) => h.title), ["ko'p", 'kam']);
+  });
+
   test("maxsus belgilar qidiruvni buzmaydi", () async {
     final k = await openTestStore();
     await k.add(source: 'online', title: 'x', body: 'salom dunyo');
