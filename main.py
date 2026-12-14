@@ -404,6 +404,7 @@ def _update_memory_async(user_text: str, jarvis_text: str) -> None:
     try:
         data = _extract_memory_locally(text)
         if data:
+            from memory.memory_manager import update_memory
             update_memory(data)
             print(f"[Memory] ✅ Updated: {list(data.keys())}")
     except Exception as e:
@@ -1656,9 +1657,6 @@ class JarvisLive:
             "Malika hozir OFFLINE rejimda (Internet yo'q). "
             "Lokal buyruqlarni tushunaman, masalan: 'Telegramni och', 'Kompyuterni blokla', 'Musiqani to'xtat'."
         )
-
-        print(f"[Malika] 📤 {name} -> {str(result)[:80]}")
-        return types.FunctionResponse(id=fc.id, name=name, response={"result": result})
 
     async def _send_realtime(self):
         while True:
